@@ -104,7 +104,7 @@ scripts/           Scripts operativos y de pruebas
 
 - Este proyecto consulta la página pública del BCV para obtener la tasa oficial; no está afiliado al BCV.
 - No se incluyen archivos `.xls` del BCV en el repositorio: se importan localmente si se desea cargar historial.
-- La API no publica documentación OpenAPI por defecto; expone `GET /health` y requiere tokens para el resto.
+- La documentación automática de FastAPI (Swagger/OpenAPI, el estándar para describir APIs REST) está desactivada; la API expone `GET /health` y requiere tokens para el resto.
 
 ## Licencia
 

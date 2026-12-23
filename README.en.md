@@ -104,7 +104,7 @@ scripts/           Operations and test scripts
 
 - This project reads the public BCV website to obtain the official rate; it is not affiliated with BCV.
 - BCV `.xls` files are not included in the repository: import them locally if you want historical data.
-- OpenAPI documentation is disabled by default; the service exposes `GET /health` and requires tokens for everything else.
+- FastAPI's automatic documentation (Swagger/OpenAPI, the standard for describing REST APIs) is disabled; the service exposes `GET /health` and requires tokens for everything else.
 
 ## License
 
