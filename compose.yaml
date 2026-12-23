@@ -1,0 +1,58 @@
+name: rates_api
+
+services:
+  db:
+    image: postgres:17.6-alpine3.21
+    container_name: rates-api-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rates
+      POSTGRES_USER: rates
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rates -d rates"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - rates_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5435:5432"   # localhost only (inspection/tests)
+
+  collector:
+    build: .
+    container_name: rates-api-collector
+    command: ["python", "-m", "rates_api", "collect"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://rates:${POSTGRES_PASSWORD}@db:5432/rates
+
+  api:
+    build: .
+    container_name: rates-api
+    command: ["python", "-m", "rates_api", "serve"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://rates:${POSTGRES_PASSWORD}@db:5432/rates
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "127.0.0.1:8010:8000"   # localhost only; put a reverse proxy in front for public HTTPS
+
+volumes:
+  rates_data:
