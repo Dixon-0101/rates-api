@@ -2,9 +2,81 @@
 
 **Español** · [English](README.en.md)
 
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Servicio autoalojado que recolecta la **tasa oficial del BCV** desde su sitio público, la guarda en PostgreSQL con su **fecha valor** y la expone mediante una API HTTP con autenticación por cliente.
 
 Incluye recolector automático, historial incremental, conversión entre monedas, regla de fecha valor (una tasa rige desde su fecha valor; las anunciadas para el día siguiente quedan separadas hasta que rigen) e importación de archivos históricos del BCV.
+
+## Por qué importa
+
+- El BCV publica sus tasas en una página web, no como API, y una tasa anunciada para el día siguiente **no rige hasta su fecha valor**.
+- `rates_api` la recolecta cada 15 minutos, separa la tasa vigente de la anunciada y la sirve como JSON con historial incremental y conversión, para que un bot, una tienda o un sistema contable no calcule con la tasa equivocada.
+- Se autoaloja con Docker, aplica migraciones al iniciar y protege cada cliente con su propio token.
+
+## Demo
+
+![Demo de rates_api: health, tasa vigente y anunciada, conversión](docs/assets/demo.gif)
+
+Salida real del 25-dic-2026 con la instancia local:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://127.0.0.1:8010/v1/rates/current \
+  | jq '{today,
+         current_usd: (.current[] | select(.from=="USD") | {rate: (.rate|tonumber), effective_date}),
+         announced_usd: (.announced[] | select(.from=="USD") | {rate: (.rate|tonumber), effective_date})}'
+```
+
+```json
+{
+  "today": "2026-12-25",
+  "current_usd": {
+    "rate": 948.9664,
+    "effective_date": "2026-12-23"
+  },
+  "announced_usd": {
+    "rate": 949.2226,
+    "effective_date": "2026-12-28"
+  }
+}
+```
+
+La regla de fecha valor en la práctica: el 25-dic-2026 la tasa vigente era la del 23-dic (`948.9664` Bs/USD) y la anunciada para el 28-dic (`949.2226`) viajaba separada en `announced`.
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "http://127.0.0.1:8010/v1/convert?amount=8&from=USD&to=VES" | jq .
+```
+
+```json
+{
+  "amount": "8",
+  "from": "USD",
+  "to": "VES",
+  "rate": "948.9664000000000000",
+  "converted": "7591.73",
+  "effective_date": "2026-12-23",
+  "via_intermediate_currency": false,
+  "provider": "bcv"
+}
+```
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    BCV["Sitio público del BCV"] -->|cada BCV_INTERVAL_S| COL["Recolector (worker)"]
+    XLS["Archivos .xls históricos"] --> IMP["Importador import-xls"]
+    COL --> DB[("PostgreSQL")]
+    IMP --> DB
+    DB --> API["API FastAPI con auth por cliente"]
+    API -->|Bearer token| CLI["Bots, tiendas, sistemas contables"]
+```
 
 ## Características
 
