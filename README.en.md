@@ -12,6 +12,8 @@ Self-hosted service that collects the **official BCV rate** from its public webs
 
 It includes an automatic collector, incremental history, currency conversion, the value-date rule (a rate applies from its value date onward; next-day announced rates stay separate until they take effect), and historical file import.
 
+> **Full case study on my portfolio:** [me.deprecadoporia.com/proyectos/rates-api](https://me.deprecadoporia.com/proyectos/rates-api)
+
 ## Why it matters
 
 - BCV publishes rates on a web page, not as an API, and a rate announced for the next day **does not apply until its value date**.

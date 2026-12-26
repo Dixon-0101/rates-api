@@ -12,6 +12,8 @@ Servicio autoalojado que recolecta la **tasa oficial del BCV** desde su sitio p�
 
 Incluye recolector automático, historial incremental, conversión entre monedas, regla de fecha valor (una tasa rige desde su fecha valor; las anunciadas para el día siguiente quedan separadas hasta que rigen) e importación de archivos históricos del BCV.
 
+> **Caso completo en el portafolio:** [me.deprecadoporia.com/proyectos/rates-api](https://me.deprecadoporia.com/proyectos/rates-api)
+
 ## Por qué importa
 
 - El BCV publica sus tasas en una página web, no como API, y una tasa anunciada para el día siguiente **no rige hasta su fecha valor**.
